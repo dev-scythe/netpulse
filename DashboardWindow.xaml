@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NetPulse"
         Title="NetPulse"
-        Width="860" Height="690"
+        Width="860" Height="710"
         MinWidth="760" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -143,17 +143,27 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Grid.ColumnSpan="2" VerticalAlignment="Top">
                     <CheckBox x:Name="StartupCheckBox" Content="Launch at sign-in"
                               Foreground="#D8E0EA" FontSize="11" VerticalAlignment="Center"
                               Checked="Startup_Changed" Unchecked="Startup_Changed" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="DiagnosticsCheckBox" Content="Enable diagnostics (5s)"
-                              Foreground="#D8E0EA" FontSize="10" VerticalAlignment="Center"
-                              Margin="0,0,10,0" Checked="Diagnostics_Changed" Unchecked="Diagnostics_Changed" />
-                    <Button x:Name="ExportDiagnosticsButton" Content="Export CSV" Padding="10,5"
-                            Style="{StaticResource QuietButton}" Click="ExportDiagnostics_Click" />
+                    <Expander x:Name="AdvancedSettingsExpander" Header="Advanced settings"
+                              Foreground="#AAB7C8" FontSize="10" Margin="0,9,0,0">
+                        <Border Background="#101A28" BorderBrush="#243348" BorderThickness="1"
+                                CornerRadius="8" Padding="11" Margin="0,5,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="DiagnosticsCheckBox" Content="Enable Advanced Diagnostics"
+                                          Foreground="#D8E0EA" FontSize="10" VerticalAlignment="Center"
+                                          Checked="Diagnostics_Changed" Unchecked="Diagnostics_Changed" />
+                                <TextBlock Text="Collects detailed memory, .NET runtime, Windows resource, thread and application lifecycle data for troubleshooting. Logs are stored locally. Intended for development and support; keep disabled during normal use."
+                                           TextWrapping="Wrap" Foreground="#8191A7" FontSize="9"
+                                           Margin="0,6,0,9" />
+                                <Button x:Name="ExportDiagnosticsButton" Content="Export diagnostics CSV"
+                                        HorizontalAlignment="Left" Padding="10,5"
+                                        Style="{StaticResource QuietButton}" Click="ExportDiagnostics_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Expander>
                 </StackPanel>
             </Grid>
         </Grid>

@@ -1,3 +1,9 @@
+## 1.2.2
+- Consolidated diagnostics into Advanced Settings, collapsed by default and disabled by default.
+- Added process/CLR memory, allocation rate, GC, thread, handle, GDI/USER resource and lifecycle event logging.
+- Added environment/session metadata, unclean-session detection, CSV export and log rotation (10 recent session files; 5 MB per file).
+- Added application and dashboard lifecycle events. No network destinations or browsing activity are collected.
+
 ## 1.2.1
 - Added opt-in diagnostics logging at five-second intervals, including working set, private bytes, managed heap, GC counts, thread count, handle count, and dashboard state.
 - Diagnostics continue while the dashboard is closed and can be exported as CSV from the dashboard.

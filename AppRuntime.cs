@@ -60,12 +60,20 @@ public sealed class AppRuntime : IDisposable
         if (enabled)
             _diagnostics.StartNewLog();
         else
-            _diagnostics.Stop();
+            _diagnostics.Stop(normalExit: false);
         _saveSettings(Settings);
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
-    public void SetDashboardOpen(bool isOpen) => _dashboardOpen = isOpen;
+    public void SetDashboardOpen(bool isOpen)
+    {
+        if (_dashboardOpen == isOpen) return;
+        _dashboardOpen = isOpen;
+        _diagnostics.RecordEvent(isOpen ? "DashboardOpened" : "DashboardClosed");
+    }
+
+    public void RecordLifecycleEvent(string eventName, string? details = null) =>
+        _diagnostics.RecordEvent(eventName, details);
 
     public void SetLaunchAtStartup(bool enabled)
     {

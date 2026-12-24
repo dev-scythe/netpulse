@@ -99,7 +99,7 @@ public partial class DashboardWindow : Window
         var dialog = new SaveFileDialog
         {
             Title = "Export NetPulse diagnostics",
-            FileName = $"NetPulse-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+            FileName = $"NetPulse-advanced-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
             DefaultExt = ".csv",
             Filter = "CSV files (*.csv)|*.csv"
         };

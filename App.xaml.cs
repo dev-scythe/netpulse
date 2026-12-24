@@ -18,6 +18,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         _settingsStore = new SettingsStore();
         _runtime = new AppRuntime(_settingsStore.Load(), _settingsStore.Save);
+        _runtime.RecordLifecycleEvent("ApplicationStartupCompleted");
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         await CreateTaskbarWindowAsync();
@@ -85,6 +86,7 @@ public partial class App : Application
     private void ExitApplication()
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        _runtime?.RecordLifecycleEvent("ApplicationExitRequested");
         _runtime?.Dispose();
         _dashboardWindow?.Close();
         _taskbarWindow?.ReleaseHost();
@@ -95,6 +97,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        _runtime?.RecordLifecycleEvent("ApplicationExit");
         _runtime?.Dispose();
         base.OnExit(e);
     }
