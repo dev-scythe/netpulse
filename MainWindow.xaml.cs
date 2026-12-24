@@ -23,8 +23,8 @@ public partial class MainWindow : Window
 
         Host = new TaskbarContentHost(this, Widget, new TaskbarContentHostOptions
         {
-            PreferredWidth = 96,
-            PreferredHeight = 32,
+            PreferredWidth = 88,
+            PreferredHeight = 36,
             Placement = TaskbarContentPlacement.BeforeNotificationArea,
             LayoutRefreshInterval = TimeSpan.FromMilliseconds(500)
         });

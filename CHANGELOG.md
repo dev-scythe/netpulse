@@ -1,3 +1,9 @@
+## 1.1.3
+- Reduced combined-meter arrow dimensions and stroke thickness equally.
+- Tightened taskbar host width and increased host/widget height for improved vertical centering.
+- Added a subtle translucent hover and pressed highlight without a white overlay or border.
+- Added balanced internal vertical padding while keeping content centered.
+
 ## 1.1.2
 - Reduced taskbar widget preferred width and removed excess horizontal space.
 - Removed the default button hover/tooltip surface so the meter stays transparent on hover.

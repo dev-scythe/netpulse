@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NetPulse"
         Title="NetPulse Taskbar Host"
-        Width="150" Height="34"
+        Width="88" Height="36"
         WindowStyle="None"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
