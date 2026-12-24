@@ -1,3 +1,8 @@
+## 1.1.2
+- Reduced taskbar widget preferred width and removed excess horizontal space.
+- Removed the default button hover/tooltip surface so the meter stays transparent on hover.
+- Made speed readings bold and slightly reduced arrow thickness and size.
+
 # Changelog
 
 ## 1.1.1
