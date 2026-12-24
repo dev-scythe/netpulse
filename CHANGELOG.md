@@ -1,3 +1,6 @@
+## 1.2.2.1
+- Fixed missing System.IO import in Advanced Diagnostics logger.
+
 ## 1.2.2
 - Consolidated diagnostics into Advanced Settings, collapsed by default and disabled by default.
 - Added process/CLR memory, allocation rate, GC, thread, handle, GDI/USER resource and lifecycle event logging.
