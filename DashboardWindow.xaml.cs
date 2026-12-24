@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
+using Microsoft.Win32;
+using System.IO;
 
 namespace NetPulse;
 
@@ -13,8 +15,10 @@ public partial class DashboardWindow : Window
     {
         InitializeComponent();
         _runtime = runtime;
+        _runtime.SetDashboardOpen(true);
 
         StartupCheckBox.IsChecked = _runtime.Settings.LaunchAtStartup;
+        DiagnosticsCheckBox.IsChecked = _runtime.Settings.DiagnosticsEnabled;
         MeterStyleComboBox.SelectedValue = _runtime.Settings.MeterStyle == "Dual" ? "Dual" : "Combined";
         _initializing = false;
 
@@ -76,6 +80,45 @@ public partial class DashboardWindow : Window
             _runtime.SetMeterStyle(style);
     }
 
+    private void Diagnostics_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_initializing)
+            _runtime.SetDiagnosticsEnabled(DiagnosticsCheckBox.IsChecked == true);
+    }
+
+    private void ExportDiagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        var logPath = _runtime.DiagnosticsLogPath;
+        if (!_runtime.Settings.DiagnosticsEnabled || string.IsNullOrWhiteSpace(logPath) || !File.Exists(logPath))
+        {
+            MessageBox.Show(this, "Enable diagnostics and let NetPulse collect a few samples first.",
+                "NetPulse diagnostics", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export NetPulse diagnostics",
+            FileName = $"NetPulse-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+            DefaultExt = ".csv",
+            Filter = "CSV files (*.csv)|*.csv"
+        };
+        if (dialog.ShowDialog(this) == true)
+        {
+            try
+            {
+                File.Copy(logPath, dialog.FileName, overwrite: true);
+                MessageBox.Show(this, "Diagnostics exported successfully.",
+                    "NetPulse diagnostics", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, $"Could not export diagnostics.\n\n{ex.Message}",
+                    "NetPulse diagnostics", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+    }
+
     private void Startup_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializing)
@@ -108,6 +151,7 @@ public partial class DashboardWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _runtime.Updated -= OnRuntimeUpdated;
+        _runtime.SetDashboardOpen(false);
         base.OnClosed(e);
     }
 }

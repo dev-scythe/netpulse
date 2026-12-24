@@ -10,12 +10,15 @@ public sealed class AppRuntime : IDisposable
     private readonly Queue<TrafficSample> _history = new();
     private readonly DispatcherTimer _timer;
     private readonly Action<AppSettings> _saveSettings;
+    private readonly DiagnosticsLogger _diagnostics = new();
+    private bool _dashboardOpen;
     private bool _disposed;
 
     public AppSettings Settings { get; }
     public TrafficSample Latest { get; private set; } = new(DateTimeOffset.Now, 0, 0);
     public bool IsLightTheme { get; private set; } = SystemTheme.IsLight;
     public event EventHandler? Updated;
+    public string? DiagnosticsLogPath => _diagnostics.CurrentLogPath;
 
     public AppRuntime(AppSettings settings, Action<AppSettings> saveSettings)
     {
@@ -27,6 +30,7 @@ public sealed class AppRuntime : IDisposable
         };
         _timer.Tick += OnTimerTick;
         _timer.Start();
+        if (Settings.DiagnosticsEnabled) _diagnostics.StartNewLog();
     }
 
     public IReadOnlyList<TrafficSample> GetHistory() => _history.ToArray();
@@ -48,6 +52,21 @@ public sealed class AppRuntime : IDisposable
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
+
+    public void SetDiagnosticsEnabled(bool enabled)
+    {
+        if (Settings.DiagnosticsEnabled == enabled) return;
+        Settings.DiagnosticsEnabled = enabled;
+        if (enabled)
+            _diagnostics.StartNewLog();
+        else
+            _diagnostics.Stop();
+        _saveSettings(Settings);
+        Updated?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetDashboardOpen(bool isOpen) => _dashboardOpen = isOpen;
+
     public void SetLaunchAtStartup(bool enabled)
     {
         StartupManager.Apply(enabled);
@@ -63,6 +82,7 @@ public sealed class AppRuntime : IDisposable
         _history.Enqueue(Latest);
         while (_history.Count > HistoryLimit) _history.Dequeue();
 
+        _diagnostics.Capture(_dashboardOpen);
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
@@ -72,5 +92,6 @@ public sealed class AppRuntime : IDisposable
         _disposed = true;
         _timer.Stop();
         _timer.Tick -= OnTimerTick;
+        _diagnostics.Dispose();
     }
 }

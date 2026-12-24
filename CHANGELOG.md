@@ -1,3 +1,8 @@
+## 1.2.1
+- Added opt-in diagnostics logging at five-second intervals, including working set, private bytes, managed heap, GC counts, thread count, handle count, and dashboard state.
+- Diagnostics continue while the dashboard is closed and can be exported as CSV from the dashboard.
+- Diagnostics are disabled by default and write only local process-performance metrics.
+
 ## 1.2.0
 - Removed peak speed logging, peak timestamps, peak cards, and reset controls.
 - Kept live throughput monitoring, the 60-second graph, meter styles, and startup preference.

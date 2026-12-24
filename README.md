@@ -9,6 +9,7 @@ A minimalist Windows network-speed meter that lives in the Windows 11 taskbar. C
 - **Branding:** rotated NetPulse pulse mark is used as the dashboard and executable icon.
 - **Live graph:** separate download and upload traces with a rolling 60-second history.
 - **Local settings:** preferences are stored in `%LOCALAPPDATA%\NetPulse\settings.json`.
+- **Optional diagnostics:** opt-in five-second process memory/runtime snapshots can be exported as CSV from the dashboard; logging continues while the dashboard is closed.
 - **Optional sign-in launch:** can be enabled from the dashboard; it writes a per-user Run entry and does not require administrator rights.
 - **Windows 11 taskbar placement:** uses the WPF integration from [Deskband11Lib](https://github.com/airtaxi/Deskband11Lib) to host the widget inside the taskbar. The layout follows the taskbar edge and keeps space clear of the notification area.
 

@@ -148,6 +148,13 @@
                               Foreground="#D8E0EA" FontSize="11" VerticalAlignment="Center"
                               Checked="Startup_Changed" Unchecked="Startup_Changed" />
                 </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="DiagnosticsCheckBox" Content="Enable diagnostics (5s)"
+                              Foreground="#D8E0EA" FontSize="10" VerticalAlignment="Center"
+                              Margin="0,0,10,0" Checked="Diagnostics_Changed" Unchecked="Diagnostics_Changed" />
+                    <Button x:Name="ExportDiagnosticsButton" Content="Export CSV" Padding="10,5"
+                            Style="{StaticResource QuietButton}" Click="ExportDiagnostics_Click" />
+                </StackPanel>
             </Grid>
         </Grid>
     </Border>
