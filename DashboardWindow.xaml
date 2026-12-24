@@ -153,9 +153,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="TASKBAR METER" Foreground="#8FA0B6" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <ComboBox x:Name="MeterStyleComboBox" Grid.Column="1" Width="150" Height="27"
+                <ComboBox x:Name="MeterStyleComboBox" Grid.Column="1" Width="170" Height="29"
                           SelectedValuePath="Tag" SelectionChanged="MeterStyle_Changed"
-                          Background="#172334" Foreground="#D8E0EA" BorderBrush="#2A3A50" FontSize="10" VerticalContentAlignment="Center">
+                          Background="#172334" Foreground="#D8E0EA" BorderBrush="#2A3A50"
+                          FontSize="10" VerticalContentAlignment="Center" Padding="7,2"
+                          ItemContainerStyle="{StaticResource MeterComboBoxItemStyle}">
                     <ComboBoxItem Content="Combined (default)" Tag="Combined" />
                     <ComboBoxItem Content="Dual speeds" Tag="Dual" />
                 </ComboBox>

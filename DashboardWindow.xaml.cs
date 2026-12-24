@@ -20,6 +20,7 @@ public partial class DashboardWindow : Window
         _initializing = false;
 
         _runtime.Updated += OnRuntimeUpdated;
+        ApplyMeterSelectorTheme();
         RefreshDisplay();
     }
 
@@ -36,6 +37,7 @@ public partial class DashboardWindow : Window
 
     private void RefreshDisplay()
     {
+        ApplyMeterSelectorTheme();
         var sample = _runtime.Latest;
         DownloadCurrent.Text = SpeedFormatter.Format(sample.DownloadBytesPerSecond);
         UploadCurrent.Text = SpeedFormatter.Format(sample.UploadBytesPerSecond);
@@ -49,6 +51,26 @@ public partial class DashboardWindow : Window
 
         RefreshPeak(_runtime.Settings.DownloadPeak, PeakDownloadSpeed, PeakDownloadTime);
         RefreshPeak(_runtime.Settings.UploadPeak, PeakUploadSpeed, PeakUploadTime);
+    }
+
+    private void ApplyMeterSelectorTheme()
+    {
+        var light = _runtime.IsLightTheme;
+        MeterStyleComboBox.Background = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#FFFFFF" : "#172334"));
+        MeterStyleComboBox.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#17212F" : "#D8E0EA"));
+        MeterStyleComboBox.BorderBrush = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#B8C4D1" : "#40536B"));
+        // Set both item states explicitly; WPF's default popup otherwise may inherit an unreadable system color.
+        foreach (var item in MeterStyleComboBox.Items)
+        {
+            if (item is ComboBoxItem comboItem)
+            {
+                comboItem.Foreground = MeterStyleComboBox.Foreground;
+                comboItem.Background = MeterStyleComboBox.Background;
+            }
+        }
     }
 
     private static void RefreshPeak(PeakRecord? peak, System.Windows.Controls.TextBlock speedText,

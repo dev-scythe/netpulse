@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1
+- Reworked the combined taskbar meter with matching thick vector stick arrows, slight opposing vertical offsets, compact sizing, and a clearer gap before the speed value.
+- Removed the separate taskbar pill background so the meter blends into the Windows taskbar surface.
+- Added matching vector arrows to dual-speed mode.
+- Improved meter selector item styling and light/dark contrast.
+- Rotated the supplied NetPulse logo and application icon 90 degrees clockwise.
+
+# Changelog
+
 ## 1.1.0
 
 - Added Combined taskbar meter (default): one combined throughput number with download/upload activity arrows.

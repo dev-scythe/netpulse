@@ -54,31 +54,31 @@ public partial class TaskbarWidget : UserControl
         var uploadActive = sample.UploadBytesPerSecond >= 128;
 
         CombinedSpeedText.Text = combined;
-        CombinedDownloadArrow.Foreground = Brush(downloadActive ? (_runtime.IsLightTheme ? "#168C77" : "#55D6B8") : (_runtime.IsLightTheme ? "#AAB4C0" : "#596575"));
-        CombinedUploadArrow.Foreground = Brush(uploadActive ? (_runtime.IsLightTheme ? "#7563D1" : "#A69AFF") : (_runtime.IsLightTheme ? "#AAB4C0" : "#596575"));
-        DualDownloadText.Text = $"↓ {download}";
-        DualUploadText.Text = $"↑ {upload}";
-        VerticalDownloadText.Text = $"↓ {download}";
-        VerticalUploadText.Text = $"↑ {upload}";
-
-        DualDownloadText.Foreground = Brush(_runtime.IsLightTheme ? "#168C77" : "#55D6B8");
-        DualUploadText.Foreground = Brush(_runtime.IsLightTheme ? "#7563D1" : "#A69AFF");
-        VerticalDownloadText.Foreground = DualDownloadText.Foreground;
-        VerticalUploadText.Foreground = DualUploadText.Foreground;
+        var downloadColor = _runtime.IsLightTheme ? "#168C77" : "#55D6B8";
+        var uploadColor = _runtime.IsLightTheme ? "#7563D1" : "#A69AFF";
+        CombinedDownloadArrow.Stroke = Brush(downloadColor);
+        CombinedUploadArrow.Stroke = Brush(uploadColor);
+        CombinedDownloadArrow.Opacity = downloadActive ? 1.0 : 0.38;
+        CombinedUploadArrow.Opacity = uploadActive ? 1.0 : 0.38;
         CombinedSpeedText.Foreground = Brush(_runtime.IsLightTheme ? "#17212F" : "#F0F4F8");
 
-        ApplyTheme();
+        DualDownloadText.Text = download;
+        DualUploadText.Text = upload;
+        DualDownloadArrow.Stroke = Brush(downloadColor);
+        DualUploadArrow.Stroke = Brush(uploadColor);
+        DualDownloadArrow.Opacity = downloadActive ? 1.0 : 0.55;
+        DualUploadArrow.Opacity = uploadActive ? 1.0 : 0.55;
+        DualDownloadText.Foreground = CombinedSpeedText.Foreground;
+        DualUploadText.Foreground = CombinedSpeedText.Foreground;
+        VerticalDownloadText.Text = $"↓ {download}";
+        VerticalUploadText.Text = $"↑ {upload}";
+        VerticalDownloadText.Foreground = Brush(downloadColor);
+        VerticalUploadText.Foreground = Brush(uploadColor);
+
         var dual = _runtime.Settings.MeterStyle == "Dual";
         CombinedLayout.Visibility = !_isVertical && !dual ? Visibility.Visible : Visibility.Collapsed;
         DualLayout.Visibility = !_isVertical && dual ? Visibility.Visible : Visibility.Collapsed;
         VerticalLayout.Visibility = _isVertical ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void ApplyTheme()
-    {
-        if (_runtime is null) return;
-        RootBorder.Background = Brush(_runtime.IsLightTheme ? "#F3F5F8" : "#111923");
-        RootBorder.BorderBrush = Brush(_runtime.IsLightTheme ? "#D6DDE6" : "#293647");
     }
 
     private static SolidColorBrush Brush(string color)
