@@ -42,31 +42,39 @@ public sealed class SpeedGraphControl : FrameworkElement
         if (_samples.Count < 2)
             return;
 
-        var maximum = _samples.Max(sample => Math.Max(
-            sample.DownloadBytesPerSecond,
-            sample.UploadBytesPerSecond));
+        var maximum = 0d;
+        for (var i = 0; i < _samples.Count; i++)
+        {
+            var sample = _samples[i];
+            maximum = Math.Max(maximum, Math.Max(
+                sample.DownloadBytesPerSecond,
+                sample.UploadBytesPerSecond));
+        }
         maximum = Math.Max(maximum * 1.18, 1024d);
 
-        var downloadPoints = BuildPoints(_samples.Select(sample => sample.DownloadBytesPerSecond), width, height, maximum);
-        var uploadPoints = BuildPoints(_samples.Select(sample => sample.UploadBytesPerSecond), width, height, maximum);
+        var downloadPoints = BuildPoints(_samples, download: true, width, height, maximum);
+        var uploadPoints = BuildPoints(_samples, download: false, width, height, maximum);
 
         DrawTrace(drawingContext, downloadPoints, DownloadBrush, DownloadGlow);
         DrawTrace(drawingContext, uploadPoints, UploadBrush, UploadGlow);
     }
 
-    private static Point[] BuildPoints(IEnumerable<double> values, double width, double height, double maximum)
+    private static Point[] BuildPoints(
+        IReadOnlyList<TrafficSample> samples, bool download, double width, double height, double maximum)
     {
-        var data = values.ToArray();
-        if (data.Length == 0)
-            return Array.Empty<Point>();
-
-        return data.Select((value, index) =>
+        var points = new Point[samples.Count];
+        var denominator = Math.Max(1, samples.Count - 1);
+        for (var i = 0; i < samples.Count; i++)
         {
-            var x = data.Length == 1 ? 0 : index * width / (data.Length - 1);
+            var value = download
+                ? samples[i].DownloadBytesPerSecond
+                : samples[i].UploadBytesPerSecond;
+            var x = i * width / denominator;
             var normalized = Math.Clamp(value / maximum, 0, 1);
             var y = height - (normalized * (height - 8)) - 4;
-            return new Point(x, y);
-        }).ToArray();
+            points[i] = new Point(x, y);
+        }
+        return points;
     }
 
     private static void DrawTrace(DrawingContext drawingContext, IReadOnlyList<Point> points, Brush lineBrush, Brush glowBrush)

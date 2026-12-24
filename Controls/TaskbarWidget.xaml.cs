@@ -8,6 +8,12 @@ public partial class TaskbarWidget : UserControl
 {
     private AppRuntime? _runtime;
     private bool _isVertical;
+    private static readonly SolidColorBrush DownloadDarkBrush = Brush("#55D6B8");
+    private static readonly SolidColorBrush UploadDarkBrush = Brush("#A69AFF");
+    private static readonly SolidColorBrush DownloadLightBrush = Brush("#168C77");
+    private static readonly SolidColorBrush UploadLightBrush = Brush("#7563D1");
+    private static readonly SolidColorBrush TextDarkBrush = Brush("#F0F4F8");
+    private static readonly SolidColorBrush TextLightBrush = Brush("#17212F");
     public event EventHandler? OpenDashboardRequested;
     public event EventHandler? ExitRequested;
 
@@ -54,26 +60,27 @@ public partial class TaskbarWidget : UserControl
         var uploadActive = sample.UploadBytesPerSecond >= 128;
 
         CombinedSpeedText.Text = combined;
-        var downloadColor = _runtime.IsLightTheme ? "#168C77" : "#55D6B8";
-        var uploadColor = _runtime.IsLightTheme ? "#7563D1" : "#A69AFF";
-        CombinedDownloadArrow.Stroke = Brush(downloadColor);
-        CombinedUploadArrow.Stroke = Brush(uploadColor);
+        var downloadBrush = _runtime.IsLightTheme ? DownloadLightBrush : DownloadDarkBrush;
+        var uploadBrush = _runtime.IsLightTheme ? UploadLightBrush : UploadDarkBrush;
+        var textBrush = _runtime.IsLightTheme ? TextLightBrush : TextDarkBrush;
+        CombinedDownloadArrow.Stroke = downloadBrush;
+        CombinedUploadArrow.Stroke = uploadBrush;
         CombinedDownloadArrow.Opacity = downloadActive ? 1.0 : 0.38;
         CombinedUploadArrow.Opacity = uploadActive ? 1.0 : 0.38;
-        CombinedSpeedText.Foreground = Brush(_runtime.IsLightTheme ? "#17212F" : "#F0F4F8");
+        CombinedSpeedText.Foreground = textBrush;
 
         DualDownloadText.Text = download;
         DualUploadText.Text = upload;
-        DualDownloadArrow.Stroke = Brush(downloadColor);
-        DualUploadArrow.Stroke = Brush(uploadColor);
+        DualDownloadArrow.Stroke = downloadBrush;
+        DualUploadArrow.Stroke = uploadBrush;
         DualDownloadArrow.Opacity = downloadActive ? 1.0 : 0.55;
         DualUploadArrow.Opacity = uploadActive ? 1.0 : 0.55;
         DualDownloadText.Foreground = CombinedSpeedText.Foreground;
         DualUploadText.Foreground = CombinedSpeedText.Foreground;
         VerticalDownloadText.Text = $"↓ {download}";
         VerticalUploadText.Text = $"↑ {upload}";
-        VerticalDownloadText.Foreground = Brush(downloadColor);
-        VerticalUploadText.Foreground = Brush(uploadColor);
+        VerticalDownloadText.Foreground = downloadBrush;
+        VerticalUploadText.Foreground = uploadBrush;
 
         var dual = _runtime.Settings.MeterStyle == "Dual";
         CombinedLayout.Visibility = !_isVertical && !dual ? Visibility.Visible : Visibility.Collapsed;

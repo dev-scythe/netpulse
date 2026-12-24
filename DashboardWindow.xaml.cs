@@ -14,7 +14,6 @@ public partial class DashboardWindow : Window
         InitializeComponent();
         _runtime = runtime;
 
-        LogPeaksCheckBox.IsChecked = _runtime.Settings.LogPeaks;
         StartupCheckBox.IsChecked = _runtime.Settings.LaunchAtStartup;
         MeterStyleComboBox.SelectedValue = _runtime.Settings.MeterStyle == "Dual" ? "Dual" : "Combined";
         _initializing = false;
@@ -49,8 +48,6 @@ public partial class DashboardWindow : Window
             : history.Max(item => Math.Max(item.DownloadBytesPerSecond, item.UploadBytesPerSecond));
         GraphScale.Text = $"Scale · {SpeedFormatter.Format(maximum)}";
 
-        RefreshPeak(_runtime.Settings.DownloadPeak, PeakDownloadSpeed, PeakDownloadTime);
-        RefreshPeak(_runtime.Settings.UploadPeak, PeakUploadSpeed, PeakUploadTime);
     }
 
     private void ApplyMeterSelectorTheme()
@@ -73,30 +70,10 @@ public partial class DashboardWindow : Window
         }
     }
 
-    private static void RefreshPeak(PeakRecord? peak, System.Windows.Controls.TextBlock speedText,
-        System.Windows.Controls.TextBlock timeText)
-    {
-        if (peak is null)
-        {
-            speedText.Text = "—";
-            timeText.Text = "No peak recorded";
-            return;
-        }
-
-        speedText.Text = SpeedFormatter.Format(peak.BytesPerSecond);
-        timeText.Text = peak.At.ToLocalTime().ToString("MMM d, yyyy · h:mm:ss tt");
-    }
-
     private void MeterStyle_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_initializing && MeterStyleComboBox.SelectedValue is string style)
             _runtime.SetMeterStyle(style);
-    }
-
-    private void LogPeaks_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_initializing)
-            _runtime.SetPeakLogging(LogPeaksCheckBox.IsChecked == true);
     }
 
     private void Startup_Changed(object sender, RoutedEventArgs e)
@@ -119,7 +96,6 @@ public partial class DashboardWindow : Window
         }
     }
 
-    private void ClearPeaks_Click(object sender, RoutedEventArgs e) => _runtime.ClearPeaks();
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 

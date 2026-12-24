@@ -1,6 +1,6 @@
 # NetPulse
 
-A minimalist Windows network-speed meter that lives in the Windows 11 taskbar. Click the meter to open the live dashboard with separate download/upload graphs and optional peak-speed logging.
+A minimalist Windows network-speed meter that lives in the Windows 11 taskbar. Click the meter to open the live dashboard with separate download/upload graphs.
 
 ## Features
 
@@ -8,8 +8,7 @@ A minimalist Windows network-speed meter that lives in the Windows 11 taskbar. C
 - **System theme:** the taskbar meter automatically follows the Windows light/dark system theme.
 - **Branding:** rotated NetPulse pulse mark is used as the dashboard and executable icon.
 - **Live graph:** separate download and upload traces with a rolling 60-second history.
-- **Optional peak log:** records the highest download and upload rates and the local date/time when each was reached. Logging is off by default.
-- **Local settings:** preferences and peak records are stored in `%LOCALAPPDATA%\NetPulse\settings.json`.
+- **Local settings:** preferences are stored in `%LOCALAPPDATA%\NetPulse\settings.json`.
 - **Optional sign-in launch:** can be enabled from the dashboard; it writes a per-user Run entry and does not require administrator rights.
 - **Windows 11 taskbar placement:** uses the WPF integration from [Deskband11Lib](https://github.com/airtaxi/Deskband11Lib) to host the widget inside the taskbar. The layout follows the taskbar edge and keeps space clear of the notification area.
 
@@ -59,8 +58,5 @@ Deskband11Lib is an external MIT-licensed dependency. See [THIRD-PARTY-NOTICES.m
 
 ## Notes
 
-- Peak download and upload values are tracked independently, so the two records may have different timestamps.
 - The rolling graph is kept in memory and is not written to disk (60 samples at a 1-second interval).
-- Peak updates are persisted in batches to avoid frequent disk writes during a run of new records.
 - The app remains WPF-based; performance figures depend on Windows, display scaling, drivers and other running applications. Measure RAM/CPU on the target PC after publishing.
-- Disabling peak logging stops new peaks from being recorded; it does not erase earlier records. Use **Reset peaks** to clear them.

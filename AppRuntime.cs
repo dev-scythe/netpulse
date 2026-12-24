@@ -6,13 +6,10 @@ namespace NetPulse;
 public sealed class AppRuntime : IDisposable
 {
     private const int HistoryLimit = 60; // 60 seconds at a 1-second sample interval.
-    private static readonly TimeSpan PeakSaveInterval = TimeSpan.FromSeconds(10);
     private readonly TrafficSampler _sampler = new();
     private readonly Queue<TrafficSample> _history = new();
     private readonly DispatcherTimer _timer;
     private readonly Action<AppSettings> _saveSettings;
-    private DateTimeOffset _lastPeakSaveAt = DateTimeOffset.MinValue;
-    private bool _peakSavePending;
     private bool _disposed;
 
     public AppSettings Settings { get; }
@@ -51,26 +48,10 @@ public sealed class AppRuntime : IDisposable
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
-    public void SetPeakLogging(bool enabled)
-    {
-        Settings.LogPeaks = enabled;
-        _saveSettings(Settings);
-        Updated?.Invoke(this, EventArgs.Empty);
-    }
-
     public void SetLaunchAtStartup(bool enabled)
     {
         StartupManager.Apply(enabled);
         Settings.LaunchAtStartup = enabled;
-        _saveSettings(Settings);
-        Updated?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void ClearPeaks()
-    {
-        Settings.DownloadPeak = null;
-        Settings.UploadPeak = null;
-        _peakSavePending = false;
         _saveSettings(Settings);
         Updated?.Invoke(this, EventArgs.Empty);
     }
@@ -82,28 +63,6 @@ public sealed class AppRuntime : IDisposable
         _history.Enqueue(Latest);
         while (_history.Count > HistoryLimit) _history.Dequeue();
 
-        var peaksChanged = false;
-        if (Settings.LogPeaks)
-        {
-            if (Latest.DownloadBytesPerSecond > (Settings.DownloadPeak?.BytesPerSecond ?? 0))
-            {
-                Settings.DownloadPeak = new PeakRecord(Latest.DownloadBytesPerSecond, Latest.At);
-                peaksChanged = true;
-            }
-            if (Latest.UploadBytesPerSecond > (Settings.UploadPeak?.BytesPerSecond ?? 0))
-            {
-                Settings.UploadPeak = new PeakRecord(Latest.UploadBytesPerSecond, Latest.At);
-                peaksChanged = true;
-            }
-        }
-
-        if (peaksChanged) _peakSavePending = true;
-        if (_peakSavePending && now - _lastPeakSaveAt >= PeakSaveInterval)
-        {
-            _saveSettings(Settings);
-            _lastPeakSaveAt = now;
-            _peakSavePending = false;
-        }
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
@@ -113,6 +72,5 @@ public sealed class AppRuntime : IDisposable
         _disposed = true;
         _timer.Stop();
         _timer.Tick -= OnTimerTick;
-        if (_peakSavePending) _saveSettings(Settings);
     }
 }

@@ -1,3 +1,8 @@
+## 1.2.0
+- Removed peak speed logging, peak timestamps, peak cards, and reset controls.
+- Kept live throughput monitoring, the 60-second graph, meter styles, and startup preference.
+- Reduced recurring UI allocations by caching frozen taskbar brushes and simplifying graph point generation.
+
 ## 1.1.3
 - Reduced combined-meter arrow dimensions and stroke thickness equally.
 - Tightened taskbar host width and increased host/widget height for improved vertical centering.

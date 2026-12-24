@@ -18,7 +18,6 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- Header / draggable title bar -->
@@ -37,7 +36,6 @@
                                FontWeight="SemiBold" Margin="0,1,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource QuietButton}" Content="Reset peaks" Click="ClearPeaks_Click" Margin="0,0,10,0" />
                     <Button Width="34" Height="32" Padding="0" Content="×" FontSize="19"
                             Style="{StaticResource QuietButton}" Click="Close_Click" />
                 </StackPanel>
@@ -119,33 +117,8 @@
                 </Grid>
             </Border>
 
-            <!-- Peak records -->
-            <Grid Grid.Row="3" Margin="0,17,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="#121A27" BorderBrush="#243348" BorderThickness="1"
-                        CornerRadius="12" Padding="15,12">
-                    <StackPanel>
-                        <TextBlock Text="PEAK DOWNLOAD" FontSize="9" FontWeight="SemiBold" Foreground="#8FA0B6" />
-                        <TextBlock x:Name="PeakDownloadSpeed" Text="—" FontSize="19" FontWeight="SemiBold" Margin="0,5,0,1" />
-                        <TextBlock x:Name="PeakDownloadTime" Text="No peak recorded" FontSize="9" Foreground="#75869D" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Background="#121A27" BorderBrush="#243348" BorderThickness="1"
-                        CornerRadius="12" Padding="15,12">
-                    <StackPanel>
-                        <TextBlock Text="PEAK UPLOAD" FontSize="9" FontWeight="SemiBold" Foreground="#8FA0B6" />
-                        <TextBlock x:Name="PeakUploadSpeed" Text="—" FontSize="19" FontWeight="SemiBold" Margin="0,5,0,1" />
-                        <TextBlock x:Name="PeakUploadTime" Text="No peak recorded" FontSize="9" Foreground="#75869D" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
             <!-- Meter style preference -->
-            <Grid Grid.Row="4" Margin="1,14,1,0">
+            <Grid Grid.Row="3" Margin="1,14,1,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -165,22 +138,16 @@
             </Grid>
 
             <!-- Preferences -->
-            <Grid Grid.Row="5" Margin="1,12,1,0">
+            <Grid Grid.Row="4" Margin="1,12,1,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="LogPeaksCheckBox" Content="Log highest speeds &amp; time"
-                              Foreground="#D8E0EA" FontSize="11" VerticalAlignment="Center"
-                              Checked="LogPeaks_Changed" Unchecked="LogPeaks_Changed" />
-                    <TextBlock Text=" · " Foreground="#54647A" Margin="8,0" VerticalAlignment="Center" />
                     <CheckBox x:Name="StartupCheckBox" Content="Launch at sign-in"
                               Foreground="#D8E0EA" FontSize="11" VerticalAlignment="Center"
                               Checked="Startup_Changed" Unchecked="Startup_Changed" />
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="Stored locally on this PC" FontSize="9"
-                           Foreground="#718198" VerticalAlignment="Center" />
             </Grid>
         </Grid>
     </Border>
