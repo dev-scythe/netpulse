@@ -4,7 +4,9 @@ A minimalist Windows network-speed meter that lives in the Windows 11 taskbar. C
 
 ## Features
 
-- **Taskbar speed meter:** live incoming (`↓`) and outgoing (`↑`) rates, shown in KB/s or MB/s.
+- **Compact taskbar speed meter:** choose Combined (one total-speed number with directional arrows) or Dual (separate download/upload rates). The default is Combined.
+- **System theme:** the taskbar meter automatically follows the Windows light/dark system theme.
+- **Branding:** rotated NetPulse pulse mark is used as the dashboard and executable icon.
 - **Live graph:** separate download and upload traces with a rolling 60-second history.
 - **Optional peak log:** records the highest download and upload rates and the local date/time when each was reached. Logging is off by default.
 - **Local settings:** preferences and peak records are stored in `%LOCALAPPDATA%\NetPulse\settings.json`.
@@ -45,9 +47,9 @@ Push this folder to a GitHub repository. The workflow in `.github/workflows/buil
 
 ## How the speed is measured
 
-NetPulse reads the byte counters exposed by Windows for active, non-loopback, non-tunnel network interfaces. The displayed rate is the difference between consecutive samples (sampled every 500 ms), divided by elapsed time. It is **actual interface traffic**, not a speed-test result and not an estimate of your ISP plan speed.
+NetPulse reads the byte counters exposed by Windows for active, non-loopback, non-tunnel network interfaces. The displayed rate is the difference between consecutive samples (sampled every 1 second), divided by elapsed time. It is **actual interface traffic**, not a speed-test result and not an estimate of your ISP plan speed.
 
-The automatic mode aggregates eligible active adapters. Virtual adapters and VPN/bridged setups can affect the aggregate, depending on which counters Windows exposes.
+Active adapter objects are refreshed every 15 seconds rather than re-enumerated on every sample. The automatic mode aggregates eligible active adapters. Virtual adapters and VPN/bridged setups can affect the aggregate, depending on which counters Windows exposes.
 
 ## Taskbar integration note
 
@@ -58,5 +60,7 @@ Deskband11Lib is an external MIT-licensed dependency. See [THIRD-PARTY-NOTICES.m
 ## Notes
 
 - Peak download and upload values are tracked independently, so the two records may have different timestamps.
-- The rolling graph is kept in memory and is not written to disk.
+- The rolling graph is kept in memory and is not written to disk (60 samples at a 1-second interval).
+- Peak updates are persisted in batches to avoid frequent disk writes during a run of new records.
+- The app remains WPF-based; performance figures depend on Windows, display scaling, drivers and other running applications. Measure RAM/CPU on the target PC after publishing.
 - Disabling peak logging stops new peaks from being recorded; it does not erase earlier records. Use **Reset peaks** to clear them.

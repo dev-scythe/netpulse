@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Win32;
 
 namespace NetPulse;
 
@@ -17,6 +18,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         _settingsStore = new SettingsStore();
         _runtime = new AppRuntime(_settingsStore.Load(), _settingsStore.Save);
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         await CreateTaskbarWindowAsync();
 
@@ -74,8 +76,15 @@ public partial class App : Application
         _dashboardWindow.Activate();
     }
 
+    private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (_runtime is not null)
+            Dispatcher.BeginInvoke(new Action(_runtime.RefreshSystemTheme));
+    }
+
     private void ExitApplication()
     {
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _runtime?.Dispose();
         _dashboardWindow?.Close();
         _taskbarWindow?.ReleaseHost();
@@ -85,6 +94,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _runtime?.Dispose();
         base.OnExit(e);
     }

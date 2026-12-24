@@ -18,6 +18,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- Header / draggable title bar -->
@@ -27,9 +28,8 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Width="34" Height="34" CornerRadius="11" Background="#18372F" VerticalAlignment="Center">
-                    <TextBlock Text="⌁" FontSize="25" FontWeight="SemiBold" Foreground="#4BD8BA"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0" />
+                <Border Width="38" Height="38" CornerRadius="11" Background="#18372F" VerticalAlignment="Center" ClipToBounds="True">
+                    <Image Source="Assets/netpulse-logo.png" Stretch="Uniform" Margin="1" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="NetPulse" FontSize="17" FontWeight="SemiBold" />
@@ -144,8 +144,26 @@
                 </Border>
             </Grid>
 
+            <!-- Meter style preference -->
+            <Grid Grid.Row="4" Margin="1,14,1,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="TASKBAR METER" Foreground="#8FA0B6" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox x:Name="MeterStyleComboBox" Grid.Column="1" Width="150" Height="27"
+                          SelectedValuePath="Tag" SelectionChanged="MeterStyle_Changed"
+                          Background="#172334" Foreground="#D8E0EA" BorderBrush="#2A3A50" FontSize="10" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="Combined (default)" Tag="Combined" />
+                    <ComboBoxItem Content="Dual speeds" Tag="Dual" />
+                </ComboBox>
+                <TextBlock Grid.Column="3" Text="Follows Windows theme" FontSize="9" Foreground="#718198" VerticalAlignment="Center" />
+            </Grid>
+
             <!-- Preferences -->
-            <Grid Grid.Row="4" Margin="1,15,1,0">
+            <Grid Grid.Row="5" Margin="1,12,1,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />

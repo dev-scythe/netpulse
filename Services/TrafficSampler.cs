@@ -2,20 +2,18 @@ using System.Net.NetworkInformation;
 
 namespace NetPulse;
 
-/// <summary>
-/// Measures aggregate IP traffic on active, non-loopback interfaces.
-/// Rates are calculated from byte-counter deltas, not from an internet speed test.
-/// </summary>
+/// <summary>Measures aggregate IP traffic on active, non-loopback, non-tunnel interfaces.</summary>
 public sealed class TrafficSampler
 {
     private long? _previousReceived;
     private long? _previousSent;
     private DateTimeOffset? _previousAt;
+    private NetworkInterface[] _interfaces = Array.Empty<NetworkInterface>();
+    private DateTimeOffset _interfacesRefreshAt;
 
     public TrafficSample Sample(DateTimeOffset now)
     {
-        var (received, sent) = ReadCounters();
-
+        var (received, sent) = ReadCounters(now);
         if (_previousReceived is null || _previousSent is null || _previousAt is null)
         {
             _previousReceived = received;
@@ -27,67 +25,50 @@ public sealed class TrafficSampler
         var elapsed = (now - _previousAt.Value).TotalSeconds;
         var receivedDelta = received >= _previousReceived.Value ? received - _previousReceived.Value : 0;
         var sentDelta = sent >= _previousSent.Value ? sent - _previousSent.Value : 0;
-
         _previousReceived = received;
         _previousSent = sent;
         _previousAt = now;
 
-        if (elapsed <= 0)
-            return new TrafficSample(now, 0, 0);
-
-        return new TrafficSample(
-            now,
-            receivedDelta / elapsed,
-            sentDelta / elapsed);
+        return elapsed <= 0
+            ? new TrafficSample(now, 0, 0)
+            : new TrafficSample(now, receivedDelta / elapsed, sentDelta / elapsed);
     }
 
-    private static (long Received, long Sent) ReadCounters()
+    private (long Received, long Sent) ReadCounters(DateTimeOffset now)
     {
+        if (_interfaces.Length == 0 || now >= _interfacesRefreshAt)
+        {
+            try
+            {
+                _interfaces = NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(item => item.OperationalStatus == OperationalStatus.Up &&
+                        item.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel))
+                    .ToArray();
+            }
+            catch (NetworkInformationException)
+            {
+                _interfaces = Array.Empty<NetworkInterface>();
+            }
+            _interfacesRefreshAt = now.AddSeconds(15);
+        }
+
         long received = 0;
         long sent = 0;
-
-        NetworkInterface[] interfaces;
-        try
+        foreach (var networkInterface in _interfaces)
         {
-            interfaces = NetworkInterface.GetAllNetworkInterfaces();
-        }
-        catch (NetworkInformationException)
-        {
-            return (0, 0);
-        }
-
-        foreach (var networkInterface in interfaces)
-        {
-            if (networkInterface.OperationalStatus != OperationalStatus.Up ||
-                networkInterface.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel)
-            {
-                continue;
-            }
-
             try
             {
                 var statistics = networkInterface.GetIPStatistics();
                 received = SaturatingAdd(received, Math.Max(0, statistics.BytesReceived));
                 sent = SaturatingAdd(sent, Math.Max(0, statistics.BytesSent));
             }
-            catch (NetworkInformationException)
-            {
-                // An adapter can disappear between enumeration and reading its counters.
-            }
-            catch (NotSupportedException)
-            {
-                // Ignore an adapter whose statistics are not exposed by the current driver.
-            }
+            catch (NetworkInformationException) { }
+            catch (NotSupportedException) { }
+            catch (InvalidOperationException) { }
         }
-
         return (received, sent);
     }
 
-    private static long SaturatingAdd(long left, long right)
-    {
-        if (right > long.MaxValue - left)
-            return long.MaxValue;
-
-        return left + right;
-    }
+    private static long SaturatingAdd(long left, long right) =>
+        right > long.MaxValue - left ? long.MaxValue : left + right;
 }

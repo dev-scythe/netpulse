@@ -4,6 +4,7 @@ public sealed class AppSettings
 {
     public bool LogPeaks { get; set; }
     public bool LaunchAtStartup { get; set; }
+    public string MeterStyle { get; set; } = "Combined";
     public PeakRecord? DownloadPeak { get; set; }
     public PeakRecord? UploadPeak { get; set; }
 }

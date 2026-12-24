@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls;
 
 namespace NetPulse;
 
@@ -15,6 +16,7 @@ public partial class DashboardWindow : Window
 
         LogPeaksCheckBox.IsChecked = _runtime.Settings.LogPeaks;
         StartupCheckBox.IsChecked = _runtime.Settings.LaunchAtStartup;
+        MeterStyleComboBox.SelectedValue = _runtime.Settings.MeterStyle == "Dual" ? "Dual" : "Combined";
         _initializing = false;
 
         _runtime.Updated += OnRuntimeUpdated;
@@ -61,6 +63,12 @@ public partial class DashboardWindow : Window
 
         speedText.Text = SpeedFormatter.Format(peak.BytesPerSecond);
         timeText.Text = peak.At.ToLocalTime().ToString("MMM d, yyyy · h:mm:ss tt");
+    }
+
+    private void MeterStyle_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_initializing && MeterStyleComboBox.SelectedValue is string style)
+            _runtime.SetMeterStyle(style);
     }
 
     private void LogPeaks_Changed(object sender, RoutedEventArgs e)

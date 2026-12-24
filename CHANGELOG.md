@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.1.0
+
+- Added Combined taskbar meter (default): one combined throughput number with download/upload activity arrows.
+- Added Dual taskbar meter option in the dashboard.
+- Reduced taskbar host width and compacted meter spacing; removed explanatory widget text.
+- Taskbar meter follows the Windows system light/dark theme.
+- Added the supplied NetPulse pulse mark, rotated 90 degrees clockwise, as the dashboard and executable icon.
+- Reduced traffic sampling frequency to once per second and cached active network interfaces for 15 seconds.
+- Reduced graph history to 60 one-second samples (one minute).
+- Batched peak-record persistence to avoid frequent disk writes.
+- Kept the dashboard, live graph, optional peak logging, and sign-in launch feature.
+
+## Notes
+
+Resource usage must be measured on the target Windows machine. WPF has baseline memory overhead; these changes reduce avoidable polling, allocations, redraws and disk activity, but do not guarantee a particular RAM or CPU figure.
