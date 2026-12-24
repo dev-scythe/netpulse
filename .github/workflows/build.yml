@@ -1,0 +1,32 @@
+
+name: Build NetPulse
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore NetPulse.csproj
+
+      - name: Publish NetPulse
+        run: dotnet publish NetPulse.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Upload compiled application
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetPulse-win-x64
+          path: publish/
