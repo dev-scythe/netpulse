@@ -22,6 +22,12 @@ public sealed class SpeedGraphControl : FrameworkElement
         InvalidateVisual();
     }
 
+    public void ClearSamples()
+    {
+        _samples = Array.Empty<TrafficSample>();
+        InvalidateVisual();
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
@@ -86,7 +92,6 @@ public sealed class SpeedGraphControl : FrameworkElement
         using (var context = lineGeometry.Open())
         {
             context.BeginFigure(points[0], isFilled: false, isClosed: false);
-            // ArraySegment avoids the iterator and second array created by Skip().ToArray().
             context.PolyLineTo(new ArraySegment<Point>(points, 1, points.Length - 1),
                 isStroked: true, isSmoothJoin: true);
         }
