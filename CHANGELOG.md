@@ -1,3 +1,9 @@
+## 1.2.2.5
+- Reuse dashboard graph point buffers between renders instead of allocating two new point arrays on every redraw.
+- Cache and freeze graph pens once rather than constructing grid and trace pens on each render.
+- Release graph point buffers together with samples when the dashboard closes.
+- This targets avoidable managed allocations and rendering churn; it does not guarantee a specific working-set or private-bytes reduction.
+
 ## 1.2.2.4
 - Vertically nudged the complete taskbar meter group while preserving its internal layout; reduced vector arrow dimensions and stroke by about 10%.
 - Made dashboard close immediately stop queued UI refreshes, detach runtime updates, clear graph samples, and release the window content tree.
