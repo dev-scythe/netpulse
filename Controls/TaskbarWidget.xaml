@@ -31,7 +31,10 @@
         </Button.ContextMenu>
         <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
             <Grid x:Name="CombinedLayout" HorizontalAlignment="Center" VerticalAlignment="Center"
-                  RenderTransform="{StaticResource WidgetVerticalNudge}">
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TranslateTransform Y="2" />
+                </Grid.RenderTransform>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="9" />
                     <ColumnDefinition Width="9" />
@@ -53,7 +56,10 @@
                            TextOptions.TextFormattingMode="Display" />
             </Grid>
             <Grid x:Name="DualLayout" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
-                  RenderTransform="{StaticResource WidgetVerticalNudge}">
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TranslateTransform Y="2" />
+                </Grid.RenderTransform>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
