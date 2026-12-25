@@ -1,3 +1,8 @@
+## 1.2.2.4
+- Vertically nudged the complete taskbar meter group while preserving its internal layout; reduced vector arrow dimensions and stroke by about 10%.
+- Made dashboard close immediately stop queued UI refreshes, detach runtime updates, clear graph samples, and release the window content tree.
+- Added cleanup lifecycle checkpoints with before/after process and CLR metrics to the existing opt-in diagnostics log.
+
 ## 1.2.2.3
 - Instantiate Advanced Diagnostics only when enabled; normal startup no longer creates the diagnostics logger or its Process wrapper.
 - Dispose and release the logger when diagnostics are turned off; preserve opt-in logging and dashboard lifecycle events.
