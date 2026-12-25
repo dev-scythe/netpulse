@@ -77,16 +77,18 @@ public sealed class SpeedGraphControl : FrameworkElement
         return points;
     }
 
-    private static void DrawTrace(DrawingContext drawingContext, IReadOnlyList<Point> points, Brush lineBrush, Brush glowBrush)
+    private static void DrawTrace(DrawingContext drawingContext, Point[] points, Brush lineBrush, Brush glowBrush)
     {
-        if (points.Count < 2)
+        if (points.Length < 2)
             return;
 
         var lineGeometry = new StreamGeometry();
         using (var context = lineGeometry.Open())
         {
             context.BeginFigure(points[0], isFilled: false, isClosed: false);
-            context.PolyLineTo(points.Skip(1).ToArray(), isStroked: true, isSmoothJoin: true);
+            // ArraySegment avoids the iterator and second array created by Skip().ToArray().
+            context.PolyLineTo(new ArraySegment<Point>(points, 1, points.Length - 1),
+                isStroked: true, isSmoothJoin: true);
         }
         lineGeometry.Freeze();
 

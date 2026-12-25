@@ -3,6 +3,7 @@ using System.Windows.Input;
 using System.Windows.Controls;
 using Microsoft.Win32;
 using System.IO;
+using System.Windows.Media;
 
 namespace NetPulse;
 
@@ -10,6 +11,15 @@ public partial class DashboardWindow : Window
 {
     private readonly AppRuntime _runtime;
     private bool _initializing = true;
+    private bool _refreshPending;
+    private bool? _appliedThemeIsLight;
+
+    private static readonly Brush LightSelectorBackground = CreateFrozenBrush("#FFFFFF");
+    private static readonly Brush DarkSelectorBackground = CreateFrozenBrush("#172334");
+    private static readonly Brush LightSelectorForeground = CreateFrozenBrush("#17212F");
+    private static readonly Brush DarkSelectorForeground = CreateFrozenBrush("#D8E0EA");
+    private static readonly Brush LightSelectorBorder = CreateFrozenBrush("#B8C4D1");
+    private static readonly Brush DarkSelectorBorder = CreateFrozenBrush("#40536B");
 
     public DashboardWindow(AppRuntime runtime)
     {
@@ -27,11 +37,28 @@ public partial class DashboardWindow : Window
         RefreshDisplay();
     }
 
+    private static Brush CreateFrozenBrush(string color)
+    {
+        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(color)!;
+        brush.Freeze();
+        return brush;
+    }
+
     private void OnRuntimeUpdated(object? sender, EventArgs e)
     {
         if (!Dispatcher.CheckAccess())
         {
-            Dispatcher.InvokeAsync(RefreshDisplay);
+            // Avoid queuing multiple UI refreshes if updates arrive faster than the
+            // dispatcher can process them.
+            if (_refreshPending)
+                return;
+
+            _refreshPending = true;
+            _ = Dispatcher.InvokeAsync(() =>
+            {
+                _refreshPending = false;
+                RefreshDisplay();
+            });
             return;
         }
 
@@ -51,25 +78,29 @@ public partial class DashboardWindow : Window
             ? 0
             : history.Max(item => Math.Max(item.DownloadBytesPerSecond, item.UploadBytesPerSecond));
         GraphScale.Text = $"Scale · {SpeedFormatter.Format(maximum)}";
-
     }
 
     private void ApplyMeterSelectorTheme()
     {
         var light = _runtime.IsLightTheme;
-        MeterStyleComboBox.Background = new System.Windows.Media.SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#FFFFFF" : "#172334"));
-        MeterStyleComboBox.Foreground = new System.Windows.Media.SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#17212F" : "#D8E0EA"));
-        MeterStyleComboBox.BorderBrush = new System.Windows.Media.SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(light ? "#B8C4D1" : "#40536B"));
+        if (_appliedThemeIsLight == light)
+            return;
+
+        _appliedThemeIsLight = light;
+        var background = light ? LightSelectorBackground : DarkSelectorBackground;
+        var foreground = light ? LightSelectorForeground : DarkSelectorForeground;
+
+        MeterStyleComboBox.Background = background;
+        MeterStyleComboBox.Foreground = foreground;
+        MeterStyleComboBox.BorderBrush = light ? LightSelectorBorder : DarkSelectorBorder;
+
         // Set both item states explicitly; WPF's default popup otherwise may inherit an unreadable system color.
         foreach (var item in MeterStyleComboBox.Items)
         {
             if (item is ComboBoxItem comboItem)
             {
-                comboItem.Foreground = MeterStyleComboBox.Foreground;
-                comboItem.Background = MeterStyleComboBox.Background;
+                comboItem.Foreground = foreground;
+                comboItem.Background = background;
             }
         }
     }
@@ -138,7 +169,6 @@ public partial class DashboardWindow : Window
             _initializing = false;
         }
     }
-
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
