@@ -1,3 +1,11 @@
+## 1.2.2.3
+- Instantiate Advanced Diagnostics only when enabled; normal startup no longer creates the diagnostics logger or its Process wrapper.
+- Dispose and release the logger when diagnostics are turned off; preserve opt-in logging and dashboard lifecycle events.
+
+## 1.2.2.2
+- Cached dashboard meter-selector theme brushes and only reapplied them when the system theme changes.
+- Coalesced queued dashboard refreshes and reduced graph trace allocations.
+
 ## 1.2.2.1
 - Fixed missing System.IO import in Advanced Diagnostics logger.
 

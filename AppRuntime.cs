@@ -10,7 +10,7 @@ public sealed class AppRuntime : IDisposable
     private readonly Queue<TrafficSample> _history = new();
     private readonly DispatcherTimer _timer;
     private readonly Action<AppSettings> _saveSettings;
-    private readonly DiagnosticsLogger _diagnostics = new();
+    private DiagnosticsLogger? _diagnostics;
     private bool _dashboardOpen;
     private bool _disposed;
 
@@ -18,7 +18,7 @@ public sealed class AppRuntime : IDisposable
     public TrafficSample Latest { get; private set; } = new(DateTimeOffset.Now, 0, 0);
     public bool IsLightTheme { get; private set; } = SystemTheme.IsLight;
     public event EventHandler? Updated;
-    public string? DiagnosticsLogPath => _diagnostics.CurrentLogPath;
+    public string? DiagnosticsLogPath => _diagnostics?.CurrentLogPath;
 
     public AppRuntime(AppSettings settings, Action<AppSettings> saveSettings)
     {
@@ -30,7 +30,11 @@ public sealed class AppRuntime : IDisposable
         };
         _timer.Tick += OnTimerTick;
         _timer.Start();
-        if (Settings.DiagnosticsEnabled) _diagnostics.StartNewLog();
+
+        // Diagnostics are opt-in. Avoid creating the logger and its Process wrapper
+        // during normal startup when diagnostics are disabled.
+        if (Settings.DiagnosticsEnabled)
+            StartDiagnostics();
     }
 
     public IReadOnlyList<TrafficSample> GetHistory() => _history.ToArray();
@@ -52,28 +56,44 @@ public sealed class AppRuntime : IDisposable
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
-
     public void SetDiagnosticsEnabled(bool enabled)
     {
         if (Settings.DiagnosticsEnabled == enabled) return;
         Settings.DiagnosticsEnabled = enabled;
+
         if (enabled)
-            _diagnostics.StartNewLog();
+        {
+            StartDiagnostics();
+        }
         else
-            _diagnostics.Stop(normalExit: false);
+        {
+            _diagnostics?.Stop(normalExit: false);
+            _diagnostics?.Dispose();
+            _diagnostics = null;
+        }
+
         _saveSettings(Settings);
         Updated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void StartDiagnostics()
+    {
+        _diagnostics?.Dispose();
+        _diagnostics = new DiagnosticsLogger();
+        _diagnostics.StartNewLog();
+        if (_dashboardOpen)
+            _diagnostics.RecordEvent("DashboardOpened");
     }
 
     public void SetDashboardOpen(bool isOpen)
     {
         if (_dashboardOpen == isOpen) return;
         _dashboardOpen = isOpen;
-        _diagnostics.RecordEvent(isOpen ? "DashboardOpened" : "DashboardClosed");
+        _diagnostics?.RecordEvent(isOpen ? "DashboardOpened" : "DashboardClosed");
     }
 
     public void RecordLifecycleEvent(string eventName, string? details = null) =>
-        _diagnostics.RecordEvent(eventName, details);
+        _diagnostics?.RecordEvent(eventName, details);
 
     public void SetLaunchAtStartup(bool enabled)
     {
@@ -90,7 +110,7 @@ public sealed class AppRuntime : IDisposable
         _history.Enqueue(Latest);
         while (_history.Count > HistoryLimit) _history.Dequeue();
 
-        _diagnostics.Capture(_dashboardOpen);
+        _diagnostics?.Capture(_dashboardOpen);
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
@@ -100,6 +120,7 @@ public sealed class AppRuntime : IDisposable
         _disposed = true;
         _timer.Stop();
         _timer.Tick -= OnTimerTick;
-        _diagnostics.Dispose();
+        _diagnostics?.Dispose();
+        _diagnostics = null;
     }
 }
