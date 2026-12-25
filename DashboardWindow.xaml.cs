@@ -12,6 +12,7 @@ public partial class DashboardWindow : Window
     private readonly AppRuntime _runtime;
     private bool _initializing = true;
     private bool _refreshPending;
+    private bool _isClosing;
     private bool? _appliedThemeIsLight;
 
     private static readonly Brush LightSelectorBackground = CreateFrozenBrush("#FFFFFF");
@@ -46,10 +47,11 @@ public partial class DashboardWindow : Window
 
     private void OnRuntimeUpdated(object? sender, EventArgs e)
     {
+        if (_isClosing)
+            return;
+
         if (!Dispatcher.CheckAccess())
         {
-            // Avoid queuing multiple UI refreshes if updates arrive faster than the
-            // dispatcher can process them.
             if (_refreshPending)
                 return;
 
@@ -57,7 +59,8 @@ public partial class DashboardWindow : Window
             _ = Dispatcher.InvokeAsync(() =>
             {
                 _refreshPending = false;
-                RefreshDisplay();
+                if (!_isClosing)
+                    RefreshDisplay();
             });
             return;
         }
@@ -67,6 +70,9 @@ public partial class DashboardWindow : Window
 
     private void RefreshDisplay()
     {
+        if (_isClosing)
+            return;
+
         ApplyMeterSelectorTheme();
         var sample = _runtime.Latest;
         DownloadCurrent.Text = SpeedFormatter.Format(sample.DownloadBytesPerSecond);
@@ -94,7 +100,6 @@ public partial class DashboardWindow : Window
         MeterStyleComboBox.Foreground = foreground;
         MeterStyleComboBox.BorderBrush = light ? LightSelectorBorder : DarkSelectorBorder;
 
-        // Set both item states explicitly; WPF's default popup otherwise may inherit an unreadable system color.
         foreach (var item in MeterStyleComboBox.Items)
         {
             if (item is ComboBoxItem comboItem)
@@ -180,8 +185,21 @@ public partial class DashboardWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _runtime.Updated -= OnRuntimeUpdated;
-        _runtime.SetDashboardOpen(false);
+        if (!_isClosing)
+        {
+            _isClosing = true;
+            _runtime.RecordLifecycleEvent("DashboardCleanupStarted");
+            _runtime.Updated -= OnRuntimeUpdated;
+            _refreshPending = false;
+
+            SpeedGraph.ClearSamples();
+            _runtime.RecordLifecycleEvent("DashboardGraphReleased");
+
+            _runtime.SetDashboardOpen(false);
+            Content = null;
+            _runtime.RecordLifecycleEvent("DashboardCleanupCompleted");
+        }
+
         base.OnClosed(e);
     }
 }
