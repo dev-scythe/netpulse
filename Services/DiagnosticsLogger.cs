@@ -29,6 +29,85 @@ public sealed class DiagnosticsLogger : IDisposable
     public string? CurrentLogPath { get; private set; }
     public bool IsEnabled => !string.IsNullOrWhiteSpace(CurrentLogPath);
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ComponentTotals> _componentTotals = new();
+
+    public IDisposable MeasureComponent(string componentName) =>
+        IsEnabled && !_disposed ? new ComponentMeasurement(this, componentName) : EmptyMeasurement.Instance;
+
+    private void AddComponentMeasurement(string name, double elapsedMs, double cpuMs, long allocatedBytes)
+    {
+        _componentTotals.AddOrUpdate(name,
+            _ => new ComponentTotals(1, elapsedMs, cpuMs, allocatedBytes),
+            (_, previous) => new ComponentTotals(previous.Calls + 1,
+                previous.ElapsedMs + elapsedMs, previous.ThreadCpuMs + cpuMs,
+                previous.AllocatedBytes + allocatedBytes));
+    }
+
+    private void FlushComponentMeasurements(bool dashboardOpen)
+    {
+        foreach (var pair in _componentTotals.ToArray())
+        {
+            if (!_componentTotals.TryRemove(pair.Key, out var item)) continue;
+            var details = $"Component={pair.Key};Calls={item.Calls};ElapsedMs={item.ElapsedMs:F2};ThreadCpuMs={item.ThreadCpuMs:F2};AllocatedKB={item.AllocatedBytes / 1024d:F2};AverageMs={item.ElapsedMs / Math.Max(1, item.Calls):F3};AverageAllocatedKB={item.AllocatedBytes / 1024d / Math.Max(1, item.Calls):F3}";
+            WriteRow("ComponentPerformance", details, dashboardOpen, includeMetrics: true);
+        }
+    }
+
+    private sealed record ComponentTotals(long Calls, double ElapsedMs, double ThreadCpuMs, long AllocatedBytes);
+
+    private sealed class ComponentMeasurement : IDisposable
+    {
+        private readonly DiagnosticsLogger _owner;
+        private readonly string _name;
+        private readonly long _started = Stopwatch.GetTimestamp();
+        private readonly long _allocated = GC.GetAllocatedBytesForCurrentThread();
+        private readonly long _threadCpu = CurrentThreadCpuTicks();
+        private bool _disposed;
+
+        public ComponentMeasurement(DiagnosticsLogger owner, string name)
+        {
+            _owner = owner;
+            _name = name;
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            var elapsed = Stopwatch.GetElapsedTime(_started).TotalMilliseconds;
+            var allocated = Math.Max(0, GC.GetAllocatedBytesForCurrentThread() - _allocated);
+            var cpu = Math.Max(0, CurrentThreadCpuTicks() - _threadCpu) / 10_000d;
+            _owner.AddComponentMeasurement(_name, elapsed, cpu, allocated);
+        }
+    }
+
+    private sealed class EmptyMeasurement : IDisposable
+    {
+        public static readonly EmptyMeasurement Instance = new();
+        public void Dispose() { }
+    }
+
+    private static long CurrentThreadCpuTicks()
+    {
+        if (!GetThreadTimes(GetCurrentThread(), out _, out _, out var kernel, out var user)) return 0;
+        return ToLong(kernel) + ToLong(user);
+    }
+
+    private static long ToLong(System.Runtime.InteropServices.ComTypes.FILETIME value) =>
+        ((long)(uint)value.dwHighDateTime << 32) | (uint)value.dwLowDateTime;
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentThread();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetThreadTimes(IntPtr thread,
+        out System.Runtime.InteropServices.ComTypes.FILETIME creation,
+        out System.Runtime.InteropServices.ComTypes.FILETIME exit,
+        out System.Runtime.InteropServices.ComTypes.FILETIME kernel,
+        out System.Runtime.InteropServices.ComTypes.FILETIME user);
+
+
     public DiagnosticsLogger()
     {
         _markerPath = Path.Combine(_directory, "session-active.marker");
@@ -64,6 +143,7 @@ public sealed class DiagnosticsLogger : IDisposable
         var now = DateTime.UtcNow;
         if (now - _lastSampleUtc < SampleInterval) return;
         _lastSampleUtc = now;
+        FlushComponentMeasurements(dashboardOpen);
         WriteRow("Sample", string.Empty, dashboardOpen, includeMetrics: true);
     }
 
@@ -71,6 +151,7 @@ public sealed class DiagnosticsLogger : IDisposable
     {
         if (IsEnabled)
         {
+            FlushComponentMeasurements(false);
             RecordEvent(normalExit ? "ApplicationExiting" : "ApplicationStopping");
             CurrentLogPath = null;
         }
