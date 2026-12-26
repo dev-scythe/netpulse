@@ -52,6 +52,7 @@ public partial class TaskbarWidget : UserControl
     private void UpdateDisplay()
     {
         if (_runtime is null) return;
+        using var measurement = _runtime.MeasureComponent("TaskbarWidget.UpdateDisplay");
         var sample = _runtime.Latest;
         var download = SpeedFormatter.Format(sample.DownloadBytesPerSecond);
         var upload = SpeedFormatter.Format(sample.UploadBytesPerSecond);

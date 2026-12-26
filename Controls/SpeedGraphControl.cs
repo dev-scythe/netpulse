@@ -9,6 +9,7 @@ namespace NetPulse;
 public sealed class SpeedGraphControl : FrameworkElement
 {
     private IReadOnlyList<TrafficSample> _samples = Array.Empty<TrafficSample>();
+    public Func<string, IDisposable>? PerformanceScopeFactory { get; set; }
 
     private static readonly Brush GridBrush = CreateBrush("#263447");
     private static readonly Brush DownloadBrush = CreateBrush("#4BD8BA");
@@ -30,6 +31,7 @@ public sealed class SpeedGraphControl : FrameworkElement
 
     protected override void OnRender(DrawingContext drawingContext)
     {
+        using var measurement = PerformanceScopeFactory?.Invoke("Dashboard.GraphRender");
         base.OnRender(drawingContext);
 
         var width = ActualWidth;

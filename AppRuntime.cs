@@ -92,6 +92,15 @@ public sealed class AppRuntime : IDisposable
         _diagnostics?.RecordEvent(isOpen ? "DashboardOpened" : "DashboardClosed");
     }
 
+    public IDisposable MeasureComponent(string componentName) =>
+        _diagnostics?.MeasureComponent(componentName) ?? EmptyMeasurement.Instance;
+
+    private sealed class EmptyMeasurement : IDisposable
+    {
+        public static readonly EmptyMeasurement Instance = new();
+        public void Dispose() { }
+    }
+
     public void RecordLifecycleEvent(string eventName, string? details = null) =>
         _diagnostics?.RecordEvent(eventName, details);
 
