@@ -26,6 +26,7 @@ public partial class DashboardWindow : Window
     {
         InitializeComponent();
         _runtime = runtime;
+        SpeedGraph.PerformanceScopeFactory = _runtime.MeasureComponent;
         _runtime.SetDashboardOpen(true);
 
         StartupCheckBox.IsChecked = _runtime.Settings.LaunchAtStartup;
