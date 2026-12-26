@@ -1,3 +1,8 @@
+## 1.2.2.6
+- Added opt-in per-component performance diagnostics for dashboard refresh, graph rendering, and taskbar display updates.
+- Records operation count, elapsed time, current-thread CPU time, and managed bytes allocated, aggregated into five-second CSV intervals.
+- Retains process-wide memory and runtime metrics; per-component native/WPF retained memory is not directly attributable and is not reported as an exact figure.
+
 ## 1.2.2.4
 - Vertically nudged the complete taskbar meter group while preserving its internal layout; reduced vector arrow dimensions and stroke by about 10%.
 - Made dashboard close immediately stop queued UI refreshes, detach runtime updates, clear graph samples, and release the window content tree.
