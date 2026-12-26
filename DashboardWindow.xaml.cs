@@ -73,6 +73,7 @@ public partial class DashboardWindow : Window
         if (_isClosing)
             return;
 
+        using var measurement = _runtime.MeasureComponent("Dashboard.RefreshDisplay");
         ApplyMeterSelectorTheme();
         var sample = _runtime.Latest;
         DownloadCurrent.Text = SpeedFormatter.Format(sample.DownloadBytesPerSecond);
